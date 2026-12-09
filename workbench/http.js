@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { documentFor } from '../panel/document.js';
+import { documentFor, reviewDocument } from '../panel/document.js';
 import { modes } from '../release/bundles.js';
 import { WorkbenchError } from './ledger.js';
 
@@ -94,7 +94,7 @@ async function profileRoute(studio, request, reply, url, id, operation) {
   }
 }
 
-export async function createWorkbench(studio, release, log = console) {
+export async function createWorkbench(studio, release, log = console, reviews = null) {
   const stylesheet = await readFile(new URL('../panel/studio.css', import.meta.url));
   return createServer(async (request, reply) => {
     try {
@@ -105,6 +105,14 @@ export async function createWorkbench(studio, release, log = console) {
         const mode = url.searchParams.get('delivery') ?? 'split';
         if (!modes.includes(mode)) throw new WorkbenchError(400, 'delivery', '发布方式须为 full 或 split');
         return respond(reply, 200, documentFor(mode), {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store',
+        });
+      }
+      const reviewPage = path.match(/^\/review\/([A-Za-z0-9_-]{8,128})$/);
+      if (reviewPage) {
+        requiredMethod(request, 'GET');
+        return respond(reply, 200, reviewDocument(), {
           'Content-Type': 'text/html; charset=utf-8',
           'Cache-Control': 'no-store',
         });
@@ -134,6 +142,46 @@ export async function createWorkbench(studio, release, log = console) {
       if (path === '/api/profiles') {
         requiredMethod(request, 'GET');
         return json(reply, 200, studio.home());
+      }
+      if (reviews) {
+        if (path === '/api/review-links') {
+          if (request.method === 'GET') return json(reply, 200, reviews.listGrants());
+          requiredMethod(request, 'POST');
+          return json(reply, 201, await reviews.createGrant(await bodyFrom(request)));
+        }
+        if (path === '/api/review-links/analyze') {
+          requiredMethod(request, 'POST');
+          return json(reply, 200, reviews.analyze(await bodyFrom(request)));
+        }
+        const revokeMatch = path.match(/^\/api\/review-links\/([A-Za-z0-9_-]{8,128})\/revoke$/);
+        if (revokeMatch) {
+          requiredMethod(request, 'POST');
+          return json(reply, 200, await reviews.revokeGrant(revokeMatch[1]));
+        }
+        const reviewApi = path.match(/^\/api\/review\/([A-Za-z0-9_-]{8,128})(?:\/(status|trial|export))?$/);
+        if (reviewApi) {
+          const token = reviewApi[1];
+          const operation = reviewApi[2];
+          if (operation === undefined) {
+            requiredMethod(request, 'GET');
+            return json(reply, 200, reviews.config(token));
+          }
+          if (operation === 'status') {
+            requiredMethod(request, 'GET');
+            return json(reply, 200, reviews.status(token));
+          }
+          if (operation === 'trial') {
+            requiredMethod(request, 'POST');
+            return json(reply, 200, reviews.trial(token, await bodyFrom(request)));
+          }
+          if (operation === 'export') {
+            requiredMethod(request, 'GET');
+            const record = reviews.export(token);
+            return json(reply, 200, record, {
+              'Content-Disposition': 'attachment; filename="review-' + record.review.profileId + '-v' + record.version + '.json"',
+            });
+          }
+        }
       }
       const profile = path.match(/^\/api\/profiles\/([a-z][a-z0-9-]*)(?:\/([a-z]+))?$/);
       if (profile) return await profileRoute(studio, request, reply, url, profile[1], profile[2]);

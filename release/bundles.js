@@ -5,18 +5,19 @@ import { fileURLToPath } from 'node:url';
 import { rollup } from 'rollup';
 
 export const modes = ['full', 'split'];
+export const releaseModes = ['full', 'split', 'review'];
 
 const checksum = contents => createHash('sha256').update(contents).digest('hex');
 
-async function buildMode(mode, dir) {
-  const bundle = await rollup({ input: fileURLToPath(new URL('../panel/entry.js', import.meta.url)) });
+async function buildMode(mode, dir, inputUrl, inlineDynamicImports) {
+  const bundle = await rollup({ input: fileURLToPath(inputUrl) });
   try {
     const { output } = await bundle.write({
       dir,
       format: 'es',
       entryFileNames: 'entry.js',
       chunkFileNames: '[name]-[hash].js',
-      inlineDynamicImports: mode === 'full',
+      inlineDynamicImports,
     });
     return output.map(asset => ({
       file: asset.fileName,
@@ -35,9 +36,14 @@ export async function buildRelease(destination) {
   const staging = output + '.build-' + randomUUID();
   await mkdir(staging, { recursive: true });
   const manifest = { schema: 1, bundles: {} };
+  const targets = [
+    ['full', new URL('../panel/entry.js', import.meta.url), true],
+    ['split', new URL('../panel/entry.js', import.meta.url), false],
+    ['review', new URL('../panel/review-entry.js', import.meta.url), false],
+  ];
   try {
-    for (const mode of modes) {
-      manifest.bundles[mode] = await buildMode(mode, join(staging, mode));
+    for (const [mode, input, inline] of targets) {
+      manifest.bundles[mode] = await buildMode(mode, join(staging, mode), input, inline);
     }
     await writeFile(join(staging, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
     await rm(output, { recursive: true, force: true });
@@ -52,7 +58,7 @@ export async function openRelease(path) {
   const manifest = JSON.parse(await readFile(join(path, 'manifest.json'), 'utf8'));
   if (manifest.schema !== 1) throw new Error('发布清单版本不受支持');
   const files = new Map();
-  for (const mode of modes) {
+  for (const mode of releaseModes) {
     const entries = manifest.bundles?.[mode];
     if (!Array.isArray(entries) || !entries.some(entry => entry.file === 'entry.js' && entry.kind === 'entry')) {
       throw new Error('发布清单缺少入口 ' + mode);

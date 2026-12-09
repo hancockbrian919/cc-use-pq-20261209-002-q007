@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "bundles": {
+    "full": [
+      {
+        "file": "entry.js",
+        "module": "entry.js",
+        "kind": "entry",
+        "bytes": 50801,
+        "sha256": "61103f4fc4fb3a8ba850b0eb62bb7c4604baa995188eb37af50e429c64ef3326"
+      }
+    ],
+    "split": [
+      {
+        "file": "editor-ba82e3a2.js",
+        "module": "editor.js",
+        "kind": "feature",
+        "bytes": 6911,
+        "sha256": "9594b5ef664f254fe626f3ff176731b5110c7568b4aee4748102be7cd9b36b81"
+      },
+      {
+        "file": "entry.js",
+        "module": "entry.js",
+        "kind": "entry",
+        "bytes": 8543,
+        "sha256": "22d6c1a50c6a074e5a7974159c99fdc5906b8d9335550cbc2adf6f8078690e6e"
+      },
+      {
+        "file": "review-links-29ea9cd1.js",
+        "module": "review-links.js",
+        "kind": "feature",
+        "bytes": 30770,
+        "sha256": "260997a60741f113eefc8d569bfab0cffef682b20e86491e4f93a186b55963d6"
+      },
+      {
+        "file": "trial-view-eb6774bb.js",
+        "module": "trial-view.js",
+        "kind": "feature",
+        "bytes": 4902,
+        "sha256": "de5a858704dc99b2aaa7304ffc1fceea839b38d496de9cb7383bd3ae011ee251"
+      }
+    ],
+    "review": [
+      {
+        "file": "entry.js",
+        "module": "review-entry.js",
+        "kind": "entry",
+        "bytes": 9662,
+        "sha256": "9bcc9f2397b5f8c9cc30c9038a075b83e7fc0bbd3892bb16837fc452b8882a44"
+      },
+      {
+        "file": "review-trial-f6e77fc5.js",
+        "module": "review-trial.js",
+        "kind": "feature",
+        "bytes": 4914,
+        "sha256": "708d20a9308a0a9f2fa37ad4935059c905b59589f03894463946532dfdccaa11"
+      }
+    ]
+  }
+}

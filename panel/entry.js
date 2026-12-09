@@ -6,6 +6,7 @@ const views = {
   overview: async () => ({ render: renderOverview }),
   editor: () => import('./editor.js'),
   trial: () => import('./trial-view.js'),
+  'review-links': () => import('./review-links.js'),
 };
 
 const sidebar = document.querySelector('#profiles');

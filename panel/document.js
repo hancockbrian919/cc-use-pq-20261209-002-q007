@@ -26,12 +26,38 @@ export function documentFor(mode) {
       <button type="button" data-view="overview">正式配置</button>
       <button type="button" data-view="editor">编辑绑定</button>
       <button type="button" data-view="trial">试按回放</button>
+      <button type="button" data-view="review-links">外部评审</button>
     </nav>
     <p id="status" role="status" aria-live="polite"></p>
     <div id="view"></div>
   </section>
 </main>
 <script type="module" src="/bundles/${mode}/entry.js"></script>
+</body>
+</html>`;
+}
+
+// 外部评审只读页：独立的精简入口脚本，不加载工作台档案列表或目录。
+export function reviewDocument() {
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>外部动作评审 · 键盘工作流调校台</title>
+<link rel="stylesheet" href="/studio.css">
+</head>
+<body class="review-body">
+<header class="masthead">
+  <span class="brand"><span class="key-logo" aria-hidden="true">⌘</span> 键盘工作流调校台 · 外部评审</span>
+  <span class="mast-detail">只读链接 · 固定正式版本 · 收回即失效</span>
+</header>
+<main class="review-shell">
+  <p id="review-status" role="status" aria-live="polite"></p>
+  <div id="review-view" data-state="loading"></div>
+</main>
+<script type="module" src="/bundles/review/entry.js"></script>
 </body>
 </html>`;
 }
